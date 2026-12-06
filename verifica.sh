@@ -7,8 +7,7 @@ verifica_ip()
     ip=$2
     dns=$3
 
-    resolved_ips=$(nslookup "$host" "$dns" 2>/dev/null | awk '/^Address:[[:space:]]+/ { print $2 }')
-
+    resolved_ips=$(nslookup "$host" "$dns" 2>/dev/null | awk '/^Name:/ {found=1; next} found && /^Address:/ {print $2}')
     if [[ -n "$resolved_ips" ]] && ! grep -qx "$ip" <<< "$resolved_ips"; then
         return 1
     fi
